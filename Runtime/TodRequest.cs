@@ -27,6 +27,11 @@ public static class TodRequest
         return store.isMerchantId ? $"{url}&merchant_id={Escape(data.merchant_id)}" : url;
     }
 
+    public static int GetTimeout(int requested, int configured)
+    {
+        return requested > 0 ? requested : configured;
+    }
+
     public static TodServerAPIResponse ReadResponse(string text)
     {
         if (string.IsNullOrEmpty(text))
