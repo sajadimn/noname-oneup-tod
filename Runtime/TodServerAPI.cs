@@ -10,7 +10,7 @@ public class TodServerAPI : MonoSingleton<TodServerAPI>
 
     private TodConfig config;
 
-    public void Request(TodServerAPIData todData, Action success, Action failed)
+    public void Request(TodServerAPIData todData, Action success, Action failed, int timeoutSeconds = 0)
     {
         config ??= Resources.Load<TodConfig>(TodConfig.FileName);
         TodStoreData store = config != null ? TodRequest.GetStore(config.stores, todData.store) : null;
@@ -22,7 +22,8 @@ public class TodServerAPI : MonoSingleton<TodServerAPI>
         }
 
         string url = TodRequest.BuildUrl(store, todData, GetPlatform());
-        StartCoroutine(SendRequest(todData.store, url, success, failed));
+        StartCoroutine(SendRequest(todData.store, url, TodRequest.GetTimeout(timeoutSeconds, config.timeoutSeconds),
+            success, failed));
     }
 
     private static string GetPlatform()
@@ -30,11 +31,11 @@ public class TodServerAPI : MonoSingleton<TodServerAPI>
         return Application.platform == RuntimePlatform.IPhonePlayer ? Ios : Android;
     }
 
-    private IEnumerator SendRequest(string store, string url, Action success, Action failed)
+    private IEnumerator SendRequest(string store, string url, int timeoutSeconds, Action success, Action failed)
     {
         using (UnityWebRequest request = UnityWebRequest.Get(url))
         {
-            request.timeout = config.timeoutSeconds;
+            request.timeout = timeoutSeconds;
             yield return request.SendWebRequest();
             if (request.result != UnityWebRequest.Result.Success)
             {

@@ -20,7 +20,12 @@ Add this to `Packages/manifest.json` before this package, or it cannot compile:
 TodServerAPI.Instance.Request(todServerAPIData, OnSettled, OnFailed);
 ```
 
-Every request answers exactly once, with its own callbacks. To support another store, add a row with its name.
+✅️ Use another timeout for one request
+```c#
+TodServerAPI.Instance.Request(todServerAPIData, OnSettled, OnFailed, 30);
+```
+
+Every request answers exactly once, with its own callbacks. A request waits `timeoutSeconds` from `TodConfig`, or the timeout it passes when that is above 0. To support another store, add a row with its name.
 
 ## Retrying
 The package does not retry a failed settle, because a repeated settle could count twice unless your server blocks it. Keep the purchase unconsumed so it can be settled on the next launch.
